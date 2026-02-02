@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แจ้งเตือน PWA</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4.9;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>ระบบแจ้งเตือน</h1>
+        <button onclick="showAlert()">กดเพื่อทดสอบแจ้งเตือน</button>
+        <p id="status" class="status">สถานะ: รอการกด...</p>
+    </div>
+
+    <script>
+        // 1. ลงทะเบียน Service Worker ทันทีที่เปิดเว็บ
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker พร้อมใช้งาน!'))
+                .catch(err => console.log('ลงทะเบียนไม่สำเร็จ:', err));
+        }
+
+        async function showAlert() {
+            const statusTag = document.getElementById('status');
+
+            // เช็กว่าเบราว์เซอร์รองรับไหม
+            if (!("Notification" in window)) {
+                alert("เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน");
+                return;
+            }
+
+            // 2. ขออนุญาตผู้ใช้
+            let permission = await Notification.requestPermission();
+            statusTag.innerText = "สถานะการอนุญาต: " + permission;
+
+            if (permission === "granted") {
+                // 3. ส่งการแจ้งเตือนผ่าน Service Worker เพื่อให้ขึ้นแถบสถานะ
+                const reg = await navigator.serviceWorker.ready;
+
+                const title = "การแจ้งเตือนสำเร็จ!";
+                const options = {
+                    body: "นี่คือข้อความที่ปรากฏบนแถบสถานะมือถือของคุณ",
+                    icon: "https://cdn-icons-png.flaticon.com",
+                    vibrate: [200, 100, 200], // สั่นสั้นๆ
+                    badge: "https://cdn-icons-png.flaticon.com"
+                };
+
+                reg.showNotification(title, options);
+            } else {
+                alert("กรุณากดยอมรับการแจ้งเตือนก่อนนะครับ");
+            }
+        }
+    </script>
+</body>
+
+</html>
